@@ -1,0 +1,66 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Inquire">
+  <section class="container section">
+    <div class="section-head" style="max-width:560px;">
+      <p class="label">Inquire</p>
+      <h1>Every piece is available by conversation.</h1>
+      <p style="color:var(--ink-muted);">
+        We don't publish specifications or pricing — a figure quoted against a
+        list of words isn't one worth trusting. Tell us what you're drawn to,
+        and we'll follow up directly. If you'd rather start with a guided
+        session against live inventory, use the
+        <a href="/commission">commission instrument</a>.
+      </p>
+    </div>
+
+    <form class="form-grid" style="margin:0 auto;" id="inquire-form">
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required />
+      </div>
+      <div class="field">
+        <label for="interest">Piece or board of interest</label>
+        <input id="interest" name="interest" type="text" placeholder="e.g. The Root Table, H-43" />
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+      </div>
+      <button class="btn" type="submit" style="justify-self:start;">Send Inquiry</button>
+      <p style="font-size:13px; color:var(--ink-muted); margin:0;">
+        Form submission is not wired to a backend in this build — connect to
+        Resend or your CRM of choice before launch.
+      </p>
+    </form>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="container section-tight" style="text-align:center;">
+    <p class="label">Prefer a call?</p>
+    <h2>Book directly.</h2>
+    <p style="color:var(--ink-muted);">Calendar booking via Cal.com — connect your scheduling link here.</p>
+    <a class="btn" href="#" aria-disabled="true">Book a Call</a>
+  </section>
+</Base>
+
+<script>
+  const PIECE_NAMES = {
+    "root-table": "The Root Table",
+    "wall-slab": "Wall Slab, No. 1",
+    "repose": "Repose",
+    "seating": "Selected Seating",
+  };
+  const params = new URLSearchParams(location.search);
+  const piece = params.get("piece");
+  const slab = params.get("slab");
+  const field = document.getElementById("interest");
+  if (field && piece && PIECE_NAMES[piece]) field.value = PIECE_NAMES[piece];
+  else if (field && slab) field.value = slab;
+</script>

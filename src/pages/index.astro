@@ -1,0 +1,79 @@
+---
+import Base from "../layouts/Base.astro";
+
+const pieces = [
+  {
+    id: "root-table",
+    name: "The Root Table",
+    image: "/images/pieces/table.jpg",
+    alt: "A dining table with a live-edge suar top on a sculptural carved base, set with leather chairs.",
+    line: "One slab, one tree, seated for eight. The base is carved from the same trunk it stands on.",
+  },
+  {
+    id: "wall-slab",
+    name: "Wall Slab, No. 1",
+    image: "/images/pieces/wall.jpg",
+    alt: "A large suar wall slab with natural voids stabilised in poured bronze, mounted as sculpture.",
+    line: "Not a table that failed to become one — a board too singular to put anything on top of. Voids stabilised in poured bronze.",
+  },
+  {
+    id: "repose",
+    name: "Repose",
+    image: "/images/pieces/daybed.jpg",
+    alt: "A daybed with cream boucle upholstery on solid walnut-toned block legs.",
+    line: "The wood recedes to two blocks and lets the room breathe. Upholstered by hand, boucle over solid timber.",
+  },
+  {
+    id: "seating",
+    name: "Selected Seating",
+    image: "/images/pieces/chair.jpg",
+    alt: "A cognac leather armchair with a dark timber frame, chosen to contrast with a suar table rather than match it.",
+    line: "We don't make chairs. We choose them — leather against the wood, never the same species, never the same tone.",
+  },
+];
+---
+<Base title="Rare Hardwood Furniture, Jepara" description="Matterna — one-of-one hardwood furniture, hand-picked and harvested from single trees. Available by inquiry only.">
+  <section class="hero-min">
+    <div class="hero-min-inner container">
+      <p class="label">Jepara, Central Java</p>
+      <h1>Every piece<br />is the only one.</h1>
+      <p class="prose" style="margin:24px auto 0; color:var(--ink-muted); font-size:19px;">
+        Matterna hand-picks and harvests single trees, then builds around what
+        each one already is. Nothing here is repeated, because nothing can be.
+      </p>
+    </div>
+  </section>
+
+  {pieces.map((piece, i) => (
+    <section class={`showcase-piece ${i % 2 === 1 ? "reverse" : ""}`}>
+      <div class="showcase-media">
+        <img src={piece.image} alt={piece.alt} loading="eager" />
+      </div>
+      <div class="showcase-copy">
+        <p class="label">{String(i + 1).padStart(2, "0")}</p>
+        <h2>{piece.name}</h2>
+        <p class="prose">{piece.line}</p>
+        <a class="inquire-link" href={`/contact?piece=${piece.id}`}>Inquire →</a>
+      </div>
+    </section>
+  ))}
+
+  <section class="section container" style="text-align:center; max-width:760px; margin-left:auto; margin-right:auto;">
+    <p class="label">The wood</p>
+    <h2 style="margin-bottom:20px;">Hand-picked. Harvested whole. Never repeated.</h2>
+    <p class="prose" style="margin:0 auto; color:var(--ink-muted); font-size:18px;">
+      Every piece begins as a single tree, selected in the yard before it is
+      anything else. We take the board the tree gives us — the void, the
+      fissure, the grain no two trees share — and build around it rather than
+      correct it. When a board is gone, it is gone. That scarcity isn't a
+      marketing position; it's just what's true about a tree.
+    </p>
+  </section>
+
+  <section class="section-tight container" style="text-align:center;">
+    <a class="btn" href="/contact">Inquire About a Piece</a>
+    <p style="margin-top:24px; font-size:14px;">
+      <a href="/register" style="color:var(--ink-muted);">Or browse the full board register →</a>
+    </p>
+  </section>
+</Base>

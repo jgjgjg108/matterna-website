@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import register from "../data/register.json";
+
+const hSorted = [...register.hSeries].sort((a, b) => b.width_min_cm - a.width_min_cm);
+const tierLabel = { reserve: "Reserve candidate", principal: "Principal", register: "Register" };
+---
+<Base title="The Register" description="44 boards of Samanea saman, logged individually. Widths published at the narrowest point, per house standard.">
+  <section class="container section-tight">
+    <p class="label">Batch H · Jepara corridor, Central Java</p>
+    <h1 style="max-width:800px;">The Slab Register</h1>
+    <p class="prose" style="color:var(--ink-muted);">
+      {register.meta.species}. Forty-four boards logged. Widths are published at
+      the minimum across the full run, never the widest and never averaged —
+      the pinch is where two people sit opposite each other.
+    </p>
+  </section>
+
+  <section class="container section-tight">
+    <p class="label">Monument — the R-series</p>
+    <div class="board-grid" style="margin-bottom:64px;">
+      {register.monument.map((b) => (
+        <a class="board-card" href={`/register/${b.id}`}>
+          <span class="tier-tag">Monument</span>
+          <span class="board-id">{b.id}</span>
+          <span class="board-dims">{b.length_cm}cm · {b.thickness_cm}cm thick</span>
+          <span class="board-dims">{b.notes}</span>
+          <span class="board-min">Holds <strong>{b.width_min_cm}cm</strong> at its narrowest</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="register-toolbar">
+      <p class="label" style="margin:0;">H-series — sorted by minimum width</p>
+      <p class="register-count">{register.hSeries.length} boards, all 6cm thick</p>
+    </div>
+
+    <div class="board-grid">
+      {hSorted.map((b) => (
+        <a class="board-card" href={`/register/${b.id}`}>
+          <span class="tier-tag">{tierLabel[b.candidate_tier] || "Register"}</span>
+          <span class="board-id">{b.id}</span>
+          <span class="board-dims">{b.length_cm}cm long</span>
+          {b.notes && <span class="board-dims">{b.notes}</span>}
+          <span class="board-min">Holds <strong>{b.width_min_cm}cm</strong> at its narrowest</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section-tight">
+    <p class="label">Not yet photographed</p>
+    <p class="prose" style="color:var(--ink-muted);">
+      {register.notYetPhotographed.join(", ")} are logged in the yard but awaiting
+      the board-plan photography pass. They will enter the register as soon as
+      the shoot is complete — see the standing photography brief for what that
+      requires.
+    </p>
+  </section>
+
+  <section class="container section-tight">
+    <p class="label">Sibling candidates — reserve, do not cut</p>
+    <table class="spec-table" style="max-width:900px;">
+      {register.siblingGroups.map((g) => (
+        <tr>
+          <td>{g.group} — {g.boards.join(", ")}</td>
+          <td style="text-align:left; color:var(--ink-muted);">{g.evidence} <em>({g.status})</em></td>
+        </tr>
+      ))}
+    </table>
+  </section>
+</Base>

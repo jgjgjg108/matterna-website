@@ -1,0 +1,374 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Commission a Piece" description="A guided commissioning instrument over live inventory — Phase 1: no rendering, no price, a real spec sheet.">
+  <section class="container section-tight">
+    <p class="label">Commission Instrument · Phase 1</p>
+    <h1 style="max-width:760px;">Select a board. Specify a form. Leave with a spec.</h1>
+    <p class="prose" style="color:var(--ink-muted);">
+      This is not a configurator — every board below is one-of-one and
+      permanently sells out once committed. Nothing here is priced; the
+      output is a build spec, a 72-hour hold, and a booked call.
+    </p>
+  </section>
+
+  <section class="container section" id="tool-root">
+    <div class="tool-progress" id="tool-progress"></div>
+    <div id="tool-stage"></div>
+  </section>
+</Base>
+
+<script>
+  import register from "../data/register.json";
+  import { evaluateUseClass, evaluateSpan, seatsComfortable, seatsMax, finishedThicknessCm } from "../lib/feasibility.js";
+  import { compliantOptions, checkMaterial, checkFreeText } from "../lib/rules.js";
+
+  // --- Curated subset exposed to the picker (spec §1: 6–8 boards, the rest
+  // of the register stays private). Chosen to span the register honestly:
+  // a wide reserve candidate, the most even board, the narrowest (to
+  // demonstrate the feasibility engine's refusal path), and a spread between.
+  const CURATED_IDS = ["H-43", "H-24", "H-42", "H-47", "H-33", "H-16", "H-8"];
+  const curated = register.hSeries.filter((b) => CURATED_IDS.includes(b.id));
+
+  const USE_CLASSES = [
+    { id: "dining", label: "Dining" },
+    { id: "refectory", label: "Refectory" },
+    { id: "low", label: "Low table" },
+    { id: "console", label: "Console" },
+    { id: "desk", label: "Desk" },
+    { id: "bench", label: "Bench" },
+  ];
+
+  const AXES = ["silhouette", "base", "finish", "room"];
+  const AXIS_LABELS = { silhouette: "Silhouette", base: "Base", finish: "Finish", room: "Room" };
+
+  const SILHOUETTE_OPTIONS = [
+    { id: "sil-full-live", name: "Full live edge, both sides", note: "Every natural edge kept, nothing squared.", diff: "Wildest" },
+    { id: "sil-one-square", name: "One edge squared", note: "A single straight reference edge against a wall or seating run.", diff: "One edge tamed" },
+    { id: "sil-void-framed", name: "Centre void framed", note: "The board's natural void or fissure kept open and framed, not filled.", diff: "Void as feature" },
+    { id: "sil-both-square", name: "Both long edges squared", note: "Live edge kept only at the ends. Quietest silhouette on this board.", diff: "Quietest" },
+  ];
+
+  // ---- state ----
+  const state = {
+    step: "slab", // slab | use | axis | room | finalise
+    slab: null,
+    useClass: null,
+    axisIndex: 0,
+    locked: {}, // { silhouette, base, finish, room }
+    history: [],
+    customNotes: [],
+  };
+
+  const params = new URLSearchParams(location.search);
+  const preselect = params.get("slab");
+  if (preselect) {
+    const found = curated.find((b) => b.id === preselect) || register.hSeries.find((b) => b.id === preselect);
+    if (found && !CURATED_IDS.includes(found.id)) {
+      // Board exists in the register but isn't in the curated subset — the
+      // picker only ever exposes the curated 6–8, so we still seat it if a
+      // direct link was followed (a real build would decide this deliberately).
+      curated.push(found);
+    }
+    if (found) state.slab = found;
+  }
+
+  const progressEl = document.getElementById("tool-progress");
+  const stageEl = document.getElementById("tool-stage");
+
+  const STEP_ORDER = ["slab", "use", "axis", "finalise"];
+  const STEP_LABELS = { slab: "Board", use: "Use", axis: "Form & Room", finalise: "Spec" };
+
+  function renderProgress() {
+    const currentIdx = STEP_ORDER.indexOf(state.step);
+    progressEl.innerHTML = STEP_ORDER.map((s, i) => {
+      const cls = i === currentIdx ? "active" : i < currentIdx ? "done" : "";
+      return `<div class="step ${cls}">${STEP_LABELS[s]}</div>`;
+    }).join("");
+  }
+
+  function schematicSvg(slab) {
+    const w = slab.widths || {};
+    const l = w.left ?? slab.width_min_cm;
+    const c = w.centre ?? slab.width_min_cm;
+    const r = w.right ?? slab.width_min_cm;
+    const maxW = Math.max(l, c, r, 1);
+    const scale = 70 / maxW;
+    const pad = 20;
+    const len = 300;
+    const yl = pad + (70 - l * scale) / 2;
+    const yc = pad + (70 - c * scale) / 2;
+    const yr = pad + (70 - r * scale) / 2;
+    const topPath = `M0,${yl} Q${len / 2},${yc - 6} ${len},${yr} L${len},${yr + r * scale} Q${len / 2},${yc + c * scale + 6} 0,${yl + l * scale} Z`;
+    return `<svg viewBox="0 0 ${len} ${70 + pad * 2}" xmlns="http://www.w3.org/2000/svg">
+      <path d="${topPath}" fill="none" stroke="#2B2622" stroke-width="1.5" />
+      <line x1="0" y1="${yl + (l*scale)/2}" x2="${len}" y2="${yr + (r*scale)/2}" stroke="#DBD3C8" stroke-width="1" stroke-dasharray="4 3" />
+    </svg>`;
+  }
+
+  function renderSlabStep() {
+    stageEl.innerHTML = `
+      <p class="label">Step 1 — select a board</p>
+      <h2 style="margin-bottom:24px;">The curated set</h2>
+      <div class="slab-picker-grid">
+        ${curated.map((b) => `
+          <button class="slab-pick" data-id="${b.id}">
+            <div class="schematic">${schematicSvg(b)}</div>
+            <span class="board-id">${b.id}</span>
+            <span class="board-dims" style="font-size:13px;color:var(--ink-muted);">${b.length_cm}cm long</span>
+            <span class="board-min" style="border-top:none;padding-top:0;">Holds <strong>${b.width_min_cm}cm</strong> at its narrowest</span>
+          </button>
+        `).join("")}
+      </div>
+      <p style="font-size:13px; color:var(--ink-muted); margin-top:20px;">
+        Six of the register's forty-four boards are shown here. The rest stay
+        private — every one of these is a real logged board, but none carry
+        yard photography yet, so the schematic above is drawn to scale from
+        the board's own measurements rather than a photograph.
+      </p>
+    `;
+    stageEl.querySelectorAll(".slab-pick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.slab = curated.find((b) => b.id === btn.dataset.id);
+        state.step = "use";
+        render();
+      });
+    });
+  }
+
+  function renderUseStep() {
+    stageEl.innerHTML = `
+      <p class="label">Step 2 — ${state.slab.id} · holds ${state.slab.width_min_cm}cm at its narrowest</p>
+      <h2 style="margin-bottom:24px;">What is this board for?</h2>
+      <div class="use-class-grid">
+        ${USE_CLASSES.map((u) => `
+          <button class="choice-card" data-id="${u.id}">
+            <span class="choice-name">${u.label}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div id="feasibility-result"></div>
+      <div class="axis-actions">
+        <button class="btn btn-quiet" id="back-to-slab">← Choose a different board</button>
+      </div>
+    `;
+    document.getElementById("back-to-slab").addEventListener("click", () => {
+      state.step = "slab";
+      render();
+    });
+    stageEl.querySelectorAll(".use-class-grid .choice-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const useClass = btn.dataset.id;
+        const result = evaluateUseClass(useClass, state.slab, [...register.hSeries]);
+        const span = evaluateSpan(state.slab, 6);
+        const box = document.getElementById("feasibility-result");
+
+        if (!result.feasible) {
+          box.innerHTML = `<div class="feasibility-box">${result.message}</div>
+            <div class="axis-actions">
+              <button class="btn" id="accept-anyway">Use ${state.slab.id} for this anyway</button>
+              ${result.alternative ? `<button class="btn btn-quiet" id="go-alt">Switch to ${result.alternative} instead</button>` : ""}
+            </div>`;
+          document.getElementById("accept-anyway").addEventListener("click", () => {
+            state.useClass = useClass;
+            state.step = "axis";
+            state.axisIndex = 0;
+            render();
+          });
+          const altBtn = document.getElementById("go-alt");
+          if (altBtn) altBtn.addEventListener("click", () => {
+            state.slab = register.hSeries.find((b) => b.id === result.alternative) || state.slab;
+            state.useClass = useClass;
+            state.step = "axis";
+            state.axisIndex = 0;
+            render();
+          });
+          return;
+        }
+
+        let msg = result.message ? `<div class="feasibility-box">${result.message}</div>` : "";
+        if (span.flagged) msg += `<div class="feasibility-box">${span.message}</div>`;
+        box.innerHTML = msg;
+        state.useClass = useClass;
+        setTimeout(() => {
+          state.step = "axis";
+          state.axisIndex = 0;
+          render();
+        }, msg ? 900 : 150);
+      });
+    });
+  }
+
+  function optionsForAxis(axis) {
+    if (axis === "silhouette") return SILHOUETTE_OPTIONS;
+    if (axis === "base") return compliantOptions("base").map((m) => ({ id: m.id, name: m.name, note: m.note, diff: m.name.split(" ")[0] }));
+    if (axis === "finish") return compliantOptions("finish").map((m) => ({ id: m.id, name: m.name, note: m.note, diff: m.name.split(" ")[0] }));
+    if (axis === "room") return [
+      { id: "room-leather-warm", name: "Leather seating, warm light", note: "Leather chairs, warm-toned lighting, undyed wool rug.", diff: "Warm + leather" },
+      { id: "room-shearling-cool", name: "Shearling seating, cool light", note: "Shearling chairs, cooler daylight balance, soaped-oak adjacent piece.", diff: "Cool + shearling" },
+      { id: "room-brass-formal", name: "Blackened brass, formal", note: "Blackened brass frame seating, more formal room composition.", diff: "Formal" },
+      { id: "room-mixed-informal", name: "Mixed contrast, informal", note: "A mix of leather and soaped oak, informal arrangement.", diff: "Informal mix" },
+    ];
+    return [];
+  }
+
+  function renderAxisStep() {
+    const axis = AXES[state.axisIndex];
+    const options = optionsForAxis(axis);
+    const lockedEntries = Object.entries(state.locked);
+
+    stageEl.innerHTML = `
+      <p class="label">Step 3 — ${state.slab.id} · ${state.useClass}</p>
+      <h2 style="margin-bottom:6px;">${AXIS_LABELS[axis]}</h2>
+      <p style="color:var(--ink-muted); margin-top:0;">One axis at a time. Continue to lock it in, or ask for more like one you've picked.</p>
+
+      ${lockedEntries.length ? `<div class="axis-locked-list">${lockedEntries.map(([k, v]) => `<span>${AXIS_LABELS[k]}: ${v.name}</span>`).join("")}</div>` : ""}
+
+      <div class="variant-grid" id="axis-options">
+        ${options.map((o) => `
+          <button class="choice-card ${state.locked[axis]?.id === o.id ? "selected" : ""}" data-id="${o.id}">
+            <span class="choice-diff">${o.diff}</span>
+            <span class="choice-name">${o.name}</span>
+            <span class="choice-note">${o.note}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="freetext-row">
+        <input type="text" id="free-text" placeholder="Or describe what you want (e.g. &quot;heavier base&quot;, &quot;a bit warmer&quot;)" />
+        <button class="btn" id="free-text-submit">Ask</button>
+      </div>
+      <div id="rule-check-result"></div>
+
+      <div class="axis-actions">
+        <button class="btn" id="axis-continue" ${state.locked[axis] ? "" : "disabled"}>Continue →</button>
+        <button class="btn btn-quiet" id="axis-start-over">Start over (keep board)</button>
+        ${state.axisIndex > 0 ? `<button class="btn btn-quiet" id="axis-back">← Back one step</button>` : ""}
+      </div>
+    `;
+
+    stageEl.querySelectorAll("#axis-options .choice-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const opt = options.find((o) => o.id === btn.dataset.id);
+        state.locked[axis] = opt;
+        state.history.push({ axis, opt });
+        renderAxisStep();
+      });
+    });
+
+    document.getElementById("free-text-submit").addEventListener("click", () => {
+      const input = document.getElementById("free-text");
+      const text = input.value.trim();
+      if (!text) return;
+      const check = checkFreeText(text);
+      const resultBox = document.getElementById("rule-check-result");
+      if (!check.compliant) {
+        resultBox.innerHTML = `<div class="refusal-box">
+          <p class="label">Can't do that — here's why</p>
+          <p>${check.refusal}</p>
+          ${check.offeredItem ? `<button class="btn" id="accept-offer" style="margin-top:10px;">Use "${check.offeredItem.name}" instead</button>` : ""}
+        </div>`;
+        const offerBtn = document.getElementById("accept-offer");
+        if (offerBtn) offerBtn.addEventListener("click", () => {
+          state.locked[axis] = check.offeredItem;
+          renderAxisStep();
+        });
+      } else {
+        state.customNotes.push({ axis, text });
+        resultBox.innerHTML = `<div class="feasibility-box">Noted as a custom request on ${AXIS_LABELS[axis]}: "${text}". Flagged for review — never auto-priced.</div>`;
+        input.value = "";
+      }
+    });
+
+    document.getElementById("axis-continue").addEventListener("click", () => {
+      if (state.axisIndex < AXES.length - 1) {
+        state.axisIndex += 1;
+        renderAxisStep();
+      } else {
+        state.step = "finalise";
+        render();
+      }
+    });
+
+    document.getElementById("axis-start-over").addEventListener("click", () => {
+      state.locked = {};
+      state.axisIndex = 0;
+      state.history = [];
+      renderAxisStep();
+    });
+
+    const backBtn = document.getElementById("axis-back");
+    if (backBtn) backBtn.addEventListener("click", () => {
+      state.axisIndex -= 1;
+      renderAxisStep();
+    });
+  }
+
+  function renderFinaliseStep() {
+    const slab = state.slab;
+    const comfortable = seatsComfortable(slab.length_cm, slab.width_min_cm);
+    const max = seatsMax(slab.length_cm, slab.width_min_cm);
+    const finishedThk = finishedThicknessCm(6, slab.length_cm);
+    const expiry = new Date(Date.now() + 72 * 3600 * 1000);
+
+    stageEl.innerHTML = `
+      <p class="label">Step 4 — your specification</p>
+      <div class="spec-sheet">
+        <h2>${slab.id} — ${state.useClass.charAt(0).toUpperCase() + state.useClass.slice(1)} piece</h2>
+        <p class="spec-meta">Board serial ${slab.id} · yard photograph pending · schematic drawn to scale from register data</p>
+
+        <table class="spec-table">
+          <tr><td>Minimum width (governing dimension)</td><td><strong>${slab.width_min_cm}cm</strong></td></tr>
+          <tr><td>Length</td><td>${slab.length_cm}cm</td></tr>
+          <tr><td>Finished thickness (after surfacing)</td><td>${finishedThk}cm</td></tr>
+          <tr><td>Seats, comfortable / max</td><td>${comfortable} / ${max}</td></tr>
+          ${Object.entries(state.locked).map(([axis, opt]) => `<tr><td>${AXIS_LABELS[axis]}</td><td>${opt.name}</td></tr>`).join("")}
+          ${state.customNotes.length ? `<tr><td>Custom requests (pending review)</td><td>${state.customNotes.map(n => n.text).join("; ")}</td></tr>` : ""}
+          <tr><td>Hold expires</td><td>${expiry.toLocaleString()}</td></tr>
+        </table>
+
+        <p style="margin-top:24px;">
+          We do not put a price on this page. The board is one of one, the
+          specification above is yours, and a figure quoted against a list of
+          words is not a figure worth trusting. We will photograph the board
+          against your brief, cost it properly, and tell you in person.
+        </p>
+
+        <div class="axis-actions">
+          <a class="btn" href="/contact">Book a Call to Finalise</a>
+          <button class="btn btn-quiet" id="restart-tool">Start a new commission</button>
+        </div>
+      </div>
+
+      <p style="font-size:13px; color:var(--ink-muted); margin-top:20px;">
+        Phase 1 stops here, per the build spec — no room composite yet. Phase 2
+        adds the room photograph, ground-plane recovery and warp of this exact
+        board's own top-plan photograph into your space once that photography
+        exists.
+      </p>
+    `;
+
+    document.getElementById("restart-tool").addEventListener("click", () => {
+      state.step = "slab";
+      state.slab = null;
+      state.useClass = null;
+      state.locked = {};
+      state.axisIndex = 0;
+      state.history = [];
+      state.customNotes = [];
+      render();
+    });
+  }
+
+  function render() {
+    renderProgress();
+    if (state.step === "slab") renderSlabStep();
+    else if (state.step === "use") renderUseStep();
+    else if (state.step === "axis") renderAxisStep();
+    else if (state.step === "finalise") renderFinaliseStep();
+    stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  if (state.slab) state.step = "use";
+  render();
+</script>

@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import register from "../../data/register.json";
+import { seatsComfortable, seatsMax } from "../../lib/feasibility.js";
+
+export function getStaticPaths() {
+  const all = [...register.monument, ...register.hSeries];
+  return all.map((b) => ({ params: { id: b.id }, props: { board: b } }));
+}
+
+const { board } = Astro.props;
+const isMonument = board.tier === "MONUMENT";
+const comfortable = seatsComfortable(board.length_cm, board.width_min_cm);
+const max = seatsMax(board.length_cm, board.width_min_cm);
+---
+<Base title={`${board.id} — Slab Register`}>
+  <section class="container section-tight">
+    <p class="label"><a href="/register" style="text-decoration:none;">← The Register</a></p>
+  </section>
+
+  <section class="container">
+    <div class="board-detail-grid">
+      <div>
+        <div class="photo-pending" style="aspect-ratio:16/10;">
+          Board-plan photograph pending<br />— see standing photography brief, item A
+        </div>
+      </div>
+
+      <div class="prose">
+        <p class="label">{isMonument ? "Monument" : "Batch H"}</p>
+        <h1 style="font-size:48px;">{board.id}</h1>
+        {board.notes && <p style="color:var(--ink-muted);">{board.notes}</p>}
+
+        <div class="min-callout">
+          <p class="label">Minimum width across the full run</p>
+          <p class="value">{board.width_min_cm}cm</p>
+        </div>
+
+        <table class="spec-table">
+          <tr><td>Length</td><td>{board.length_cm}cm</td></tr>
+          <tr><td>Thickness (gross)</td><td>{board.thickness_cm || 6}cm</td></tr>
+          <tr><td>Width, left</td><td>{board.widths.left ?? "—"}cm</td></tr>
+          <tr><td>Width, centre</td><td>{board.widths.centre ?? "—"}cm</td></tr>
+          <tr><td>Width, right</td><td>{board.widths.right ?? "—"}cm</td></tr>
+          {board.mass_kg_approx && <tr><td>Approximate mass</td><td>{board.mass_kg_approx}kg</td></tr>}
+          <tr><td>Seats, comfortable</td><td>{comfortable}</td></tr>
+          <tr><td>Seats, maximum</td><td>{max}</td></tr>
+          <tr><td>Status</td><td style="text-transform:capitalize;">{board.status || board.candidate_tier || "register"}</td></tr>
+        </table>
+
+        <p style="margin-top:28px;">
+          We do not put a price on this page. The board is one of one; commission
+          it and we will photograph it against your brief, cost it properly, and
+          tell you in person.
+        </p>
+        <a class="btn" href={`/commission?slab=${board.id}`}>Commission This Board</a>
+      </div>
+    </div>
+  </section>
+
+  {isMonument && (
+    <section class="container section-tight">
+      <p class="label">Note</p>
+      <p class="prose" style="color:var(--ink-muted);">
+        Sequential numbering, identical thickness, all three with root flare —
+        this board is almost certainly part of one tree with R-1 through R-3.
+        Crane and site survey required before any conversation about price.
+      </p>
+    </section>
+  )}
+</Base>

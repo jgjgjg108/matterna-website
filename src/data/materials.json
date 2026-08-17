@@ -1,0 +1,31 @@
+{
+  "base": [
+    { "id": "base-stone", "name": "Solid stone plinth", "compliant": true, "note": "Sculptural monolith, shadow gap at the top." },
+    { "id": "base-bronze", "name": "Cast bronze plinth", "compliant": true, "note": "Sculptural monolith, shadow gap at the top." },
+    { "id": "base-plaster", "name": "Lime-plaster monolith", "compliant": true, "note": "Sculptural monolith, shadow gap at the top." },
+    { "id": "base-timber", "name": "Carved same-timber base", "compliant": true, "note": "Sculptural monolith, shadow gap at the top." },
+    { "id": "base-hairpin", "name": "Hairpin legs", "compliant": false, "refusal": "M-2 — Matterna's base is a plinth, not a frame. Hairpins read as the volume trade's signature move, not ours.", "offer": "base-stone" },
+    { "id": "base-aframe", "name": "Steel A-frame", "compliant": false, "refusal": "M-2 — sculptural mass reads as value; an airy steel frame reads as 2015.", "offer": "base-bronze" },
+    { "id": "base-trestle", "name": "Trestle legs", "compliant": false, "refusal": "M-2 — trestles are furniture-market shorthand. Matterna's base carries its own weight, visually.", "offer": "base-plaster" }
+  ],
+  "finish": [
+    { "id": "finish-oil", "name": "Deep hardwax oil, matte", "compliant": true, "note": "Closed-pore, hand-feel. The house standard (M-1)." },
+    { "id": "finish-fumed", "name": "Ammonia-fumed (darker, greyer)", "compliant": true, "note": "Compliant colourway direction (M-8)." },
+    { "id": "finish-cerused", "name": "Cerused (paler, chalkier)", "compliant": true, "note": "Compliant colourway direction (M-8)." },
+    { "id": "finish-gloss", "name": "Gloss / lacquer / polyurethane", "compliant": false, "refusal": "M-1 — matte, never gloss. A wet, high-build sheen is the fastest visual signal of export furniture; matte reads a full tier higher and costs nothing extra.", "offer": "finish-oil" },
+    { "id": "finish-stain", "name": "Stain / toner / \"make it warmer\"", "compliant": false, "refusal": "M-8 — we do not correct the species. The cream sapwood band against chocolate heartwood is the unfakeable mark of this timber; warming it removes the thing that makes it valuable.", "offer": "finish-fumed" }
+  ],
+  "stabilisation": [
+    { "id": "stab-bronze-spline", "name": "Silicon bronze poured flush", "compliant": true, "note": "Preferred stabilisation for fissures and voids (M-9)." },
+    { "id": "stab-invisible", "name": "Invisible sub-surface spline", "compliant": true, "note": "Preferred where no visible ornament is wanted." },
+    { "id": "stab-butterfly", "name": "Exposed contrasting-wood butterfly key", "compliant": false, "refusal": "M-9 — exposed bowties read as 2015 workshop-Instagram. If a visible key is used, it should be metal — the only ornament on the piece.", "offer": "stab-bronze-spline" }
+  ],
+  "seating": [
+    { "id": "seat-leather", "name": "Leather seating", "compliant": true, "note": "Contrasts with the wood, per M-3." },
+    { "id": "seat-shearling", "name": "Shearling seating", "compliant": true, "note": "Contrasts with the wood, per M-3." },
+    { "id": "seat-soaped-oak", "name": "Soaped oak chairs", "compliant": true, "note": "A different species and tone — contrast, not a match." },
+    { "id": "seat-blackened-brass", "name": "Blackened brass frame seating", "compliant": true, "note": "Contrasts with the wood, per M-3." },
+    { "id": "seat-matched-wood", "name": "Chairs in the same species as the top", "compliant": false, "refusal": "M-3 — never match the chairs to the table. Compare our own catalogue: the piece styled with matching wood reads as a dining set from a catalogue, not a room someone composed.", "offer": "seat-leather" },
+    { "id": "seat-matterna-made", "name": "A chair made by Matterna", "compliant": false, "refusal": "M-4 — Matterna makes tables, benches and case goods, and selects the seating. A house that makes everything reads as a factory.", "offer": "seat-leather" }
+  ]
+}

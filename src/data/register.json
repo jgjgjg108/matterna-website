@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "species": "Samanea saman (Suar / Trembesi / Monkeypod / Rain Tree)",
+    "origin": "Jepara corridor, Central Java",
+    "boardCount": 44,
+    "note": "Widths published at minimum, per house standard M-12."
+  },
+  "monument": [
+    {
+      "id": "R-1",
+      "tier": "MONUMENT",
+      "length_cm": 700,
+      "thickness_cm": 10,
+      "widths": { "left": 110, "centre": 163, "right": 170 },
+      "width_min_cm": 110,
+      "notes": "Root flare intact. Heavy curl at the butt.",
+      "mass_kg_approx": 610,
+      "status": "reserve",
+      "photographed": false
+    },
+    {
+      "id": "R-2",
+      "tier": "MONUMENT",
+      "length_cm": 720,
+      "thickness_cm": 10,
+      "widths": { "left": 112, "centre": null, "right": 170 },
+      "width_min_cm": 112,
+      "notes": "Root flare intact. Strong ribbon through length.",
+      "mass_kg_approx": null,
+      "status": "reserve",
+      "photographed": false
+    },
+    {
+      "id": "R-3",
+      "tier": "MONUMENT",
+      "length_cm": 850,
+      "thickness_cm": 10,
+      "widths": { "left": 140, "centre": 145, "right": 158 },
+      "width_min_cm": 140,
+      "notes": "Largest board in the register.",
+      "mass_kg_approx": 765,
+      "status": "reserve",
+      "photographed": false
+    }
+  ],
+  "hSeries": [
+    { "id": "H-43", "length_cm": 210, "widths": { "left": 95, "centre": 100, "right": 102 }, "width_min_cm": 95, "notes": "Widest minimum in the H-series. Lateral fissure. Bookmatch candidate.", "candidate_tier": "reserve" },
+    { "id": "H-24", "length_cm": 180, "widths": { "left": 95, "centre": 93, "right": 95 }, "width_min_cm": 93, "notes": "Barely varies across its run. Near-square. Long crack, needs stabilising.", "candidate_tier": "reserve" },
+    { "id": "H-46", "length_cm": 240, "widths": { "left": 107, "centre": 94, "right": 89 }, "width_min_cm": 89, "notes": "Long ribbon. Lateral fissure.", "candidate_tier": "reserve" },
+    { "id": "H-22", "length_cm": 210, "widths": { "left": 103, "centre": 90, "right": 87 }, "width_min_cm": 87, "notes": "Natural voids at both edges.", "candidate_tier": "reserve" },
+    { "id": "H-19", "length_cm": 180, "widths": { "left": 94, "centre": 90, "right": 85 }, "width_min_cm": 85, "notes": "Clean, strong figure.", "candidate_tier": "reserve" },
+    { "id": "H-44", "length_cm": 240, "widths": { "left": 85, "centre": 92, "right": 110 }, "width_min_cm": 85, "notes": "Bookmatch candidate with H-43.", "candidate_tier": "reserve" },
+    { "id": "H-23", "length_cm": 240, "widths": { "left": 106, "centre": 86, "right": 83 }, "width_min_cm": 83, "notes": "Long crack centre to right.", "candidate_tier": "principal" },
+    { "id": "H-16", "length_cm": 200, "widths": { "left": 96, "centre": 87, "right": 82 }, "width_min_cm": 82, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-42", "length_cm": 260, "widths": { "left": 82, "centre": 86, "right": 93 }, "width_min_cm": 82, "notes": "Grey-brown heart, crisp white sap line. Most even board in the register.", "candidate_tier": "principal" },
+    { "id": "H-10", "length_cm": 180, "widths": { "left": 80, "centre": 82, "right": 83 }, "width_min_cm": 80, "notes": "Best ribbon figure in the H-series.", "candidate_tier": "principal" },
+    { "id": "H-18", "length_cm": 150, "widths": { "left": 86, "centre": 83, "right": 80 }, "width_min_cm": 80, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-26", "length_cm": 140, "widths": { "left": 80, "centre": 86, "right": 86 }, "width_min_cm": 80, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-30", "length_cm": 180, "widths": { "left": 80, "centre": 85, "right": 94 }, "width_min_cm": 80, "notes": "Tight swirl at centre.", "candidate_tier": "principal" },
+    { "id": "H-38", "length_cm": 140, "widths": { "left": 80, "centre": 85, "right": 80 }, "width_min_cm": 80, "notes": "Symmetrical sap frame.", "candidate_tier": "principal" },
+    { "id": "H-45", "length_cm": 240, "widths": { "left": 115, "centre": 87, "right": 80 }, "width_min_cm": 80, "notes": "Dramatic taper.", "candidate_tier": "principal" },
+    { "id": "H-47", "length_cm": 150, "widths": { "left": 90, "centre": 80, "right": 87 }, "width_min_cm": 80, "notes": "Crotch figure, mirrored plume. Best figure per cm².", "candidate_tier": "principal" },
+    { "id": "H-51", "length_cm": 180, "widths": { "left": 83, "centre": 82, "right": 80 }, "width_min_cm": 80, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-4", "length_cm": 220, "widths": { "left": 78, "centre": 78, "right": 86 }, "width_min_cm": 78, "notes": "Knot cluster right.", "candidate_tier": "principal" },
+    { "id": "H-14", "length_cm": 180, "widths": { "left": 78, "centre": 81, "right": 85 }, "width_min_cm": 78, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-25", "length_cm": 180, "widths": { "left": 86, "centre": 83, "right": 78 }, "width_min_cm": 78, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-1", "length_cm": 220, "widths": { "left": 95, "centre": 83, "right": 77 }, "width_min_cm": 77, "notes": "Deep russet heart, minimal sapwood — the exception in the batch.", "candidate_tier": "principal" },
+    { "id": "H-11", "length_cm": 200, "widths": { "left": 85, "centre": 83, "right": 77 }, "width_min_cm": 77, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-15", "length_cm": 180, "widths": { "left": 90, "centre": 76, "right": 85 }, "width_min_cm": 76, "notes": "Long open fissure. Knotted hump top edge.", "candidate_tier": "principal" },
+    { "id": "H-27", "length_cm": 340, "widths": { "left": 86, "centre": 76, "right": 86 }, "width_min_cm": 76, "notes": "Waist at mid-run; both ends hold 86.", "candidate_tier": "principal" },
+    { "id": "H-37", "length_cm": 180, "widths": { "left": 80, "centre": 76, "right": 77 }, "width_min_cm": 76, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-13", "length_cm": 180, "widths": { "left": 87, "centre": 75, "right": 78 }, "width_min_cm": 75, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-33", "length_cm": 260, "widths": { "left": 75, "centre": 75, "right": 95 }, "width_min_cm": 75, "notes": "Through-void + open knot.", "candidate_tier": "principal" },
+    { "id": "H-41", "length_cm": 200, "widths": { "left": 75, "centre": 75, "right": 85 }, "width_min_cm": 75, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-9", "length_cm": 200, "widths": { "left": 74, "centre": 77, "right": 78 }, "width_min_cm": 74, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-28", "length_cm": 250, "widths": { "left": 76, "centre": 73, "right": 85 }, "width_min_cm": 73, "notes": "Feathered crotch at centre.", "candidate_tier": "principal" },
+    { "id": "H-17", "length_cm": 180, "widths": { "left": 80, "centre": 76, "right": 72 }, "width_min_cm": 72, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-29", "length_cm": 220, "widths": { "left": 78, "centre": 73, "right": 72 }, "width_min_cm": 72, "notes": "", "candidate_tier": "principal" },
+    { "id": "H-49", "length_cm": 210, "widths": { "left": 81, "centre": 78, "right": 71 }, "width_min_cm": 71, "notes": "", "candidate_tier": "register" },
+    { "id": "H-3", "length_cm": 280, "widths": { "left": 70, "centre": 75, "right": 100 }, "width_min_cm": 70, "notes": "Extreme taper.", "candidate_tier": "register" },
+    { "id": "H-40", "length_cm": 180, "widths": { "left": 80, "centre": 75, "right": 70 }, "width_min_cm": 70, "notes": "", "candidate_tier": "register" },
+    { "id": "H-21", "length_cm": 300, "widths": { "left": 78, "centre": 69, "right": 78 }, "width_min_cm": 69, "notes": "3 m long but pinches hard.", "candidate_tier": "register" },
+    { "id": "H-2", "length_cm": 250, "widths": { "left": 80, "centre": 73, "right": 68 }, "width_min_cm": 68, "notes": "", "candidate_tier": "register" },
+    { "id": "H-7", "length_cm": 180, "widths": { "left": 72, "centre": 68, "right": 74 }, "width_min_cm": 68, "notes": "", "candidate_tier": "register" },
+    { "id": "H-12", "length_cm": 220, "widths": { "left": 68, "centre": 75, "right": 90 }, "width_min_cm": 68, "notes": "", "candidate_tier": "register" },
+    { "id": "H-6", "length_cm": 220, "widths": { "left": 72, "centre": 66, "right": 73 }, "width_min_cm": 66, "notes": "Dark check near right.", "candidate_tier": "register" },
+    { "id": "H-8", "length_cm": 180, "widths": { "left": 63, "centre": 58, "right": 64 }, "width_min_cm": 58, "notes": "Narrowest in the register. Bench or console only.", "candidate_tier": "register" }
+  ],
+  "unmeasured": [
+    { "id": "H-video-burl", "length_cm": null, "width_approx_cm": "110–120", "thickness_cm": 8, "notes": "Heavy burl and curl, deep chocolate. Unmeasured. Reserve for a collaboration.", "status": "reserve" }
+  ],
+  "notYetPhotographed": ["H-5", "H-20", "H-31", "H-32", "H-34", "H-35", "H-36", "H-39", "H-48", "H-50"],
+  "siblingGroups": [
+    { "group": "R-log", "boards": ["R-1", "R-2", "R-3"], "evidence": "Sequential numbers, identical 10cm thickness, all root-flared.", "status": "unconfirmed — highest priority" },
+    { "group": "A", "boards": ["H-43", "H-44"], "evidence": "Same frame, matched strata and tone, fissures on common axis.", "status": "unconfirmed" },
+    { "group": "B", "boards": ["H-13", "H-14", "H-15"], "evidence": "All exactly 180cm, sequential, same trestle and light, stepped widths.", "status": "unconfirmed" },
+    { "group": "C", "boards": ["H-45", "H-46"], "evidence": "Matched taper direction and ribbon.", "status": "unconfirmed" },
+    { "group": "D", "boards": ["H-7", "H-8"], "evidence": "Both 180cm, sequential, both narrow.", "status": "unconfirmed" }
+  ]
+}
